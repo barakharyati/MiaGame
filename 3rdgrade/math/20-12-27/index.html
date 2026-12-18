@@ -43,7 +43,7 @@ output{display:block;margin:14px 0}
 details button{font-size:16px;padding:12px}
 </style>
 <header><button onclick="home()">⌂ הבית</button><span dir="ltr">Math · 18.12.2026</span></header>
-<main id="app"></main>
+<p hidden id="warning">השמירה בדפדפן חסומה. ההתקדמות תישמר רק עד סגירת הדף.</p><main id="app"></main>
 <template id="sub">
 <svg viewBox="0 0 300 200" aria-hidden="true">
 <g fill="none" stroke="#98ebff" stroke-width="3"><circle cx="48" cy="66" r="12"/><circle cx="71" cy="35" r="7"/><circle cx="24" cy="36" r="5"/></g>
@@ -141,6 +141,59 @@ for(let i=0;i<20;i++){
    }
  }
 }
+// Append questions to preserve the original 200 saved star IDs.
+function extra(t,title,visual,a,hint,solution,choices){
+ add(t,title,visual,a,hint,choices)
+ bank.at(-1).explain=x=>(x===a?'':typeof a==='number'?
+  x+(x>a?' גדול':' קטן')+' מהתוצאה ב־'+Math.abs(x-a)+'.<br>':
+  'נבדוק מדוע הבחירה ״'+x+'״ לא מתאימה.<br>')+solution
+}
+for(let i=0;i<40;i++){
+ const k=i%4, a=2+i%8,b=2+Math.floor(i/8),m=211+i*17,n=54+3*i
+ const turn=[35,55,90,120,145][i%5],rotation=Math.floor(i/5)*45
+ const kinds=['חדה','ישרה','קהה']
+ const kind=turn<90?0:turn===90?1:2
+ const dial=svg(`<g transform="translate(105 65) rotate(${rotation})"><circle r="61" fill="#fff"/><path fill="#ffd765" d="M56 0H0L${56*Math.cos(turn*Math.PI/180)} ${56*Math.sin(turn*Math.PI/180)}" stroke="#087290"/><circle r="4"/></g>`)
+ extra(0,'איזו זווית יוצרים מחוגי המצפן בשטח הצהוב?',dial,kinds[kind],'סובבי בדמיון את המצפן עד שמחוג אחד פונה ימינה.','הפתח '+['קטן מזווית ישרה','שווה לזווית ישרה','גדול מזווית ישרה'][kind]+' ולכן זו זווית '+kinds[kind]+'.',kinds)
+ const left=[24,90,110,67][k]+Math.floor(i/4)*2,right=[49,55,145,67][k]+Math.floor(i/4)*2
+ const ray=(x,d)=>`<path transform="translate(${x} 80)" d="M40 0H0L${40*Math.cos(d*Math.PI/180)} ${-40*Math.sin(d*Math.PI/180)}"/>`
+ const compare=['השמאלית','הימנית','שתיהן שוות']
+ extra(0,'איזו זווית גדולה יותר?',svg(ray(45,left)+ray(155,right)),compare[left>right?0:left<right?1:2],'השווי את גודל הפתחים בין הקרניים.','כשמצמידים את הקרניים האופקיות '+(left===right?'הפתחים חופפים.':'רואים שהפתח '+(left>right?'השמאלי':'הימני')+' רחב יותר.'),compare)
+ const sides=3+i%6,len=2+Math.floor(i/6)
+ const shape=svg('<polygon points="'+Array.from({length:sides},(_,j)=>[105+55*Math.cos(j*2*Math.PI/sides),65+55*Math.sin(j*2*Math.PI/sides)].join(',')).join(' ')+'"/>')
+ extra(1,`כל צלע באורך ${len} ס״מ. מה היקף המצולע בס״מ?`,shape,sides*len,'ספרי את הצלעות וכפלי באורך כל צלע.',eq(sides+' × '+len+' = '+sides*len))
+ const w=a+5,h=b
+ extra(1,k<2?'מה היקף המלבן בס״מ?':'מה שטח המלבן בסמ״ר?',eq(w+' × '+h)+' ס״מ',k<2?2*(w+h):w*h,k<2?'חברי את ארבע הצלעות.':'כפלי את מספר השורות במספר המשבצות בשורה.',k<2?eq([w,h,w,h].join(' + ')+' = '+2*(w+h)):eq(w+' × '+h+' = '+w*h))
+ const base=5+a,side=5+b,total=base+2*side
+ extra(2,`במשולש שתי צלעות באורך ${side} ס״מ ובסיס באורך ${base} ס״מ. מה ההיקף בס״מ?`,'',total,'חברי את שלוש הצלעות.',eq(side+' + '+side+' + '+base+' = '+total))
+ extra(2,`היקף משולש הוא ${total} ס״מ. שתי צלעות באורך ${side} ס״מ כל אחת. מה אורך הצלע השלישית בס״מ?`,'',base,'החסירי מההיקף את שתי הצלעות הידועות.',eq(total+' − '+side+' − '+side+' = '+base))
+ const num=1003+193*i,unit=10**(i%3),digit=Math.floor(num/unit)%10
+ extra(3,'מה הערך של ספרת ה'+['יחידות','עשרות','מאות'][i%3]+' במספר?',num,digit*unit,'כפלי את הספרה בערך המקום שלה.',eq(digit+' × '+unit+' = '+digit*unit))
+ extra(3,`כמה עשרות שלמות יש ב־${num}?`,'',Math.floor(num/10),'הפרידי את ספרת היחידות.',eq(num+' = '+Math.floor(num/10)+' × 10 + '+num%10))
+ const nums=[num,num+10,num-1,num+100]
+ extra(4,k%2?'איזה מספר הוא הגדול ביותר?':'איזה מספר הוא הקטן ביותר?', '',k%2?num+100:num-1,'השווי ספרות משמאל לימין.','הסדר מהקטן לגדול הוא '+eq(nums.slice().sort((x,y)=>x-y).join(' < '.replace('<','&lt;'))),nums)
+ extra(4,`איזה מספר מורכב מ־${a} מאות, ${b} עשרות ו־${k} יחידות?`,'',100*a+10*b+k,'כתבי ספרה אחת בכל מקום.',eq(100*a+' + '+10*b+' + '+k+' = '+(100*a+10*b+k)))
+ const step=[2,10,50,100][k]
+ extra(5,'מה חסר באמצע הסדרה?',eq([m,m+step,'□',m+3*step].join(', ')),m+2*step,'בדקי מה ההפרש בין שני המספרים הראשונים.','בכל צעד מוסיפים '+step+'. '+eq(m+step+' + '+step+' = '+(m+2*step)))
+ extra(5,'ממשיכים בקפיצות לאחור. מה חסר?',eq([m,m-a,m-2*a,'□'].join(', ')),m-3*a,'חשבי כמה מחסירים בכל צעד.',eq(m-2*a+' − '+a+' = '+(m-3*a)))
+ extra(6,'חשבי משמאל לימין',m+' + '+n+' − '+a,m+n-a,'פתרי קודם את החיבור.',eq(m+' + '+n+' = '+(m+n))+', '+eq(m+n+' − '+a+' = '+(m+n-a)))
+ extra(6,'כמה חסר כדי להגיע לאלף?',m,1000-m,'החסירי את המספר מאלף.',eq('1000 − '+m+' = '+(1000-m)))
+ extra(7,'מהו הגורם החסר?',a+' × □ = '+a*b,b,'חלקי את המכפלה בגורם הידוע.',eq(a*b+' ÷ '+a+' = '+b))
+ extra(7,'כפל לפני חיבור. מה התוצאה?',a+' × '+b+' + '+k,a*b+k,'חשבי קודם את המכפלה.',eq(a+' × '+b+' = '+a*b)+', '+eq(a*b+' + '+k+' = '+(a*b+k)))
+ extra(8,'איזה מספר ישמור על השוויון?',m+' + □ = '+m+' + '+n,n,'בשני הצדדים מתחילים באותו מספר.','בשני הצדדים מוסיפים '+n+' כדי לקבל '+(m+n)+'.')
+ extra(8,'מה מסתתר בריבוע?',m+' − '+n+' = □ + '+a,m-n-a,'חשבי את צד שמאל ואז החסירי את התוספת.',eq(m+' − '+n+' = '+(m-n))+', '+eq(m-n+' − '+a+' = '+(m-n-a)))
+ const stories=[
+ [`בספר ${m} עמודים. תמר קראה ${n} אתמול ועוד ${a} היום. כמה נותרו?`,m-n-a,'החסירי את העמודים שכבר נקראו.',m+' − '+n+' − '+a],
+ [`ברכבת היו ${m} נוסעים. ירדו ${n} ועלו ${b}. כמה נוסעים יש עכשיו?`,m-n+b,'החסירי את היורדים והוסיפי את העולים.',m+' − '+n+' + '+b],
+ [`שירה חסכה ${n} שקלים. ליעל יש ${a} שקלים יותר. כמה יש לשתיהן יחד?`,2*n+a,'חברי את החיסכון של שירה לחיסכון של יעל.',n+' + ('+n+' + '+a+')'],
+ [`למסיבה הגיעו ${n} ילדים. כל ילד קיבל שני בלונים. כמה בלונים חולקו?`,2*n,'חברי את מספר הילדים לעצמו.',n+' + '+n],
+ [`בחנות יש ${a} קופסאות של ${b} עפרונות ועוד ${k} עפרונות בודדים. כמה עפרונות יש?`,a*b+k,'כפלי ואחר כך הוסיפי את הבודדים.',a+' × '+b+' + '+k],
+ [`סרט באורך ${m} ס״מ נחתך לשני חלקים. אורך אחד מהם ${n} ס״מ. מה אורך השני בס״מ?`,m-n,'החסירי את החלק הידוע מהאורך הכולל.',m+' − '+n],
+ [`יש ${n} כיסאות באולם וצריך מקום ל־${m} אנשים. כמה כיסאות צריך להוסיף?`,m-n,'חשבי את ההפרש בין הכמות הדרושה לקיימת.',m+' − '+n],
+ [`במאפייה אפו ${n} לחמניות בבוקר ועוד ${n} בצהריים. נמכרו ${a}. כמה נשארו?`,2*n-a,'חברי את שתי הכמויות והחסירי את מה שנמכר.',n+' + '+n+' − '+a]]
+ for(const [title,result,hint,calc] of [stories[k],stories[k+4]])extra(9,title,'',result,hint,eq(calc+' = '+result))
+}
+
 const app=document.querySelector('main')
 let deck,index,missed,mode
 let stars=new Set()
@@ -180,26 +233,74 @@ function tutor(q){
  }
 }
 
+let nickname='',seen=[]
+function save(key,value){
+ try{localStorage.setItem(key,JSON.stringify(value))}
+ catch{document.querySelector('#warning').hidden=false}
+}
+try{
+ nickname=JSON.parse(localStorage.oceanName||'""')
+ seen=JSON.parse(localStorage.oceanSeen||'null')??[...stars]
+ if(!Array.isArray(seen))seen=[]
+}catch{}
+function welcome(){
+ app.innerHTML=`<article><div style="width:155px;margin:auto">${document.querySelector('template').innerHTML}</div>
+ <h1>איך קוראים לך?</h1><p>אפשר גם כינוי. השם וההתקדמות נשמרים רק בדפדפן הזה.</p>
+ <form style="display:grid;gap:18px;max-width:340px;margin:auto"><input aria-label="שם או כינוי" placeholder="שם או כינוי" maxlength="24" required pattern=".*\\S.*" style="text-align:center;font-size:22px"><button class="primary">מתחילות לצלול ←</button></form></article>`
+ const field=app.querySelector('input')
+ field.value=nickname
+ field.form.onsubmit=e=>{
+  e.preventDefault()
+  nickname=field.value.trim()
+  if(!nickname)return
+  save('oceanName',nickname)
+  home()
+ }
+}
+function selectRound(t){
+ const age=new Map(seen.map((id,i)=>[id,i]))
+ const rank=q=>age.get(q.id)??-1
+ const pool=shuffle(bank.filter(q=>t<0||q.t===t)).sort((a,b)=>rank(a)-rank(b))
+ if(t>=0)return pool.slice(0,10)
+ // Use every fresh topic first, then fill from remaining unseen questions.
+ const chosen=new Set(),used=new Set()
+ for(const q of pool){
+  if(rank(q)>=0&&rank(pool[0])<0)break
+  if(!used.has(q.t)){chosen.add(q);used.add(q.t)}
+ }
+ for(const q of pool){
+  if(chosen.size===10)break
+  chosen.add(q)
+ }
+ return shuffle([...chosen]).sort((a,b)=>Number(age.has(a.id))-Number(age.has(b.id)))
+}
+bank.forEach((q,id)=>q.id=id)
 function home(){
+ if(!nickname)return welcome()
  app.innerHTML=`<div class="hero">${document.querySelector('template').innerHTML}
- <div>כיתה ג׳ &nbsp; • &nbsp; ⭐ ${stars.size} מתוך 200
+ <div><button id="profile" onclick="welcome()" style="font-size:16px;padding:8px;overflow-wrap:anywhere"></button><p>כיתה ג׳ &nbsp; • &nbsp; ⭐ ${stars.size} מתוך 1,000</p>
  <h1>צוללות לחשבון</h1>
  <p>עשר שאלות בכל צלילה. כמה כוכבים תאספי?</p>
  <button class="primary" onclick="start()">צלילה לכל הנושאים ←</button></div></div>
  <h2>או בחרי נושא לתרגול</h2>
- <div class="grid">${topics.map((name,t)=>`<button onclick="start(${t})"><i>${icons[t]}</i><span>${name}<small>${bank.filter((q,id)=>q.t===t&&stars.has(id)).length} מתוך 20 ⭐</small></span></button>`).join('')}</div>`
+ <div class="grid">${topics.map((name,t)=>`<button onclick="start(${t})"><i>${icons[t]}</i><span>${name}<small>${bank.filter((q,id)=>q.t===t&&stars.has(id)).length} מתוך 100 ⭐</small></span></button>`).join('')}</div>`
+ app.querySelector('#profile').textContent='שלום, '+nickname+' ✎'
 }
 function start(t=-1,review){
  mode=t
- const pool=k=>shuffle(bank.filter(q=>q.t===k)).sort((a,b)=>Number(stars.has(bank.indexOf(a)))-Number(stars.has(bank.indexOf(b))))
  window.scrollTo(0,0)
- deck=review || (t<0?shuffle(topics.map((_,k)=>pool(k)[0])):pool(t).slice(0,10))
+ deck=review || selectRound(t)
  index=0
  missed=[]
  show()
 }
 function show(){
  const q=deck[index]
+ if(q){
+  seen=seen.filter(id=>id!==q.id)
+  seen.push(q.id)
+  save('oceanSeen',seen)
+ }
  if(!q){
  app.innerHTML=`<article>🏆<h1>סיימת צלילה!</h1><h2>הציון שלך הוא ${Math.round(100*(deck.length-missed.length)/deck.length)} מתוך 100</h2><p>ענית נכון על ${deck.length-missed.length} מתוך ${deck.length} שאלות</p>
  ${missed.length?'<button class="primary" onclick="start(mode,missed)">נתרגל שוב את מה שהיה קשה</button>':'<h2>כל התשובות נכונות! 🌟</h2>'}
@@ -224,7 +325,7 @@ function show(){
  const ok=button.textContent===right
  if(ok){
  stars.add(bank.indexOf(q))
- try{localStorage.oceanMath=JSON.stringify([...stars])}catch{}
+ save('oceanMath',[...stars])
  }else{
  missed.push(q)
  button.className='bad'
