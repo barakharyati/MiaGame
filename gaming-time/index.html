@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Math test third grade · 18.12.2026</title>
+<title>Math · 18.12.2026</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;color:white;background:linear-gradient(165deg,#057c9e,#073962 65%,#10284c) fixed;font:18px/1.5 Arial,sans-serif;text-align:center}
@@ -36,7 +36,7 @@ figure{overflow-wrap:anywhere;font:bold clamp(24px,6vw,40px) Arial;margin:20px 0
 aside{padding:10px;font-weight:bold}
 @media(max-width:620px){.grid{grid-template-columns:1fr 1fr;gap:12px}.grid button{font-size:16px;gap:6px}i{width:33px;height:38px;font-size:19px}.hero{display:block;text-align:center}.hero svg{width:155px}.hero p{font-size:16px}header{font-size:13px}}
 </style>
-<header><button onclick="home()">⌂ הבית</button><span dir="ltr">Math test third grade · 18.12.2026</span></header>
+<header><button onclick="home()">⌂ הבית</button><span dir="ltr">Math · 18.12.2026</span></header>
 <main id="app"></main>
 <template id="sub">
 <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -86,7 +86,7 @@ for(let i=0;i<20;i++){
  const step=[5,-10,25,-3,100][i%5],start=125+i*31
  add(5,'מה המספר הבא בסדרה?', [0,1,2,3].map(k=>start+k*step).join(',  ')+',  ?',start+4*step,'בדקי בכמה גדל או קטן המספר בכל צעד.',[3,4,5,6].map(k=>start+k*step))
  const m=402+23*i,d=137+7*i
- add(6,'פתרי את התרגיל',i%2?m+' + '+d:m+' − '+d,i%2?m+d:m-d,'התחילי ביחידות. זכרי שעשרת אחת שווה לעשר יחידות.')
+ add(6,'פתרי את התרגיל',i%2?m+' + '+d:m+' − '+d,i%2?m+d:m-d,'פרקי את המספר השני לעשרות וליחידות.')
  const f=2+i%9,g=3+(i*3)%8
  add(7,'פתרי את התרגיל',i%2?f*g+' ÷ '+g:f+' × '+g,i%2?f:f*g,i%2?'איזה מספר כפול '+g+' נותן '+f*g+'?':'חברי את '+g+' לעצמו '+f+' פעמים.')
  add(8,'איזה מספר מסתתר בריבוע?',[`□ + ${d} = ${m}`,`${m} − □ = ${d}`,`□ − ${d} = ${m}`,`${d} + □ = ${m}`][i%4],i%4===2?m+d:m-d,'הציבי את המספר שבחרת בריבוע ובדקי אם שני הצדדים שווים.')
@@ -97,6 +97,43 @@ for(let i=0;i<20;i++){
  [`בשונית שחו ${d} דגים. הצטרפו עוד ${f} להקות ובהן ${g} דגים בכל להקה. כמה דגים יש עכשיו?`,d+f*g,'כפלי כדי לגלות כמה הצטרפו ואז הוסיפי לדגים שכבר היו שם.']]
  const [story,result,tip]=stories[i%4]
  add(9,story,'',result,tip)
+ const sum=(x,y,sign=1)=>{
+   const tens=Math.floor(y/10)*10,mid=x+sign*tens,op=sign===1?'+':'−'
+   return 'נפריד את היחידות ונחשב בשני צעדים. '+eq(`${x} ${op} ${tens} = ${mid}`)+', '+eq(`${mid} ${op} ${y%10} = ${mid+sign*(y%10)}`)
+ }
+ const groups=eq(Array(f).fill(g).join(' + ')+' = '+f*g)
+ const reasons=[
+   x=>'זווית '+x+' '+['קטנה מפינה של דף','שווה לפינה של דף','גדולה מפינה של דף'][kinds.indexOf(x)]+'.',
+   x=>i<12?'לצורה מסוג '+x+' יש '+(names.indexOf(x)+3)+' צלעות.':'אם סופרים '+x+' קודקודים, מקבלים גם '+x+' צלעות.',
+   x=>['במשולש שווה צלעות כל האורכים שווים.','במשולש שווה שוקיים בלבד בדיוק שתי צלעות שוות.','במשולש שונה צלעות כל האורכים שונים.'][types.indexOf(x)]
+ ]
+ const ways=[
+  'הפתח הכתום '+['קטן מפינה של דף ולכן הזווית חדה.','מסומן בריבוע קטן ולכן הזווית ישרה.','גדול מפינה של דף ולכן הזווית קהה.'][angle===90?1:angle<90?0:2],
+  'נעבור פעם אחת סביב הצורה. ספרנו '+n+' צלעות ו־'+n+' קודקודים, ולכן זה '+names[n-3]+'.',
+  [`כל שלוש הצלעות באורך ${a} ס״מ.`,`שתי צלעות באורך ${a} ס״מ והשלישית באורך ${b} ס״מ.`,`שלושת האורכים שונים זה מזה.`][i%3]+' לכן המשולש '+types[i%3]+'.',
+  'נספור מימין. '+places.map((name,j)=>name+' '+digits[j]).reverse().join(' ← ')+'. ספרת ה'+places[p]+' היא '+digits[p]+'.',
+  'מחברים לפי ערך המקום. '+eq(digits.map((d,j)=>d*10**(3-j)).join(' + ')+' = '+num),
+  'בכל צעד '+(step>0?'מוסיפים ':'מחסירים ')+Math.abs(step)+'. לכן '+eq((start+3*step)+(step>0?' + ':' − ')+Math.abs(step)+' = '+(start+4*step)),
+  sum(m,d,i%2?1:-1),
+  i%2?'נבדוק בכפל. '+eq(f+' × '+g+' = '+f*g)+' ולכן המנה היא '+f+'.':'נחבר '+f+' קבוצות של '+g+'. '+groups,
+  (i%4===2?'כדי למצוא את המספר ההתחלתי נחבר. ':'כדי למצוא את החלק החסר נחסר מהשלם. ')+sum(m,d,i%4===2?1:-1),
+  ['בכל צדפה אותו מספר פנינים. '+groups,'נבדוק בכפל. '+eq(g+' × '+f+' = '+g*f)+' ולכן כל ילדה קיבלה '+f+' מדבקות.',
+   'שני ספרים עולים '+eq('2 × '+g+' = '+2*g)+' שקלים. נשארו '+eq(d+' − '+2*g+' = '+result)+' שקלים.',
+   'הצטרפו '+eq(f+' × '+g+' = '+f*g)+' דגים. עכשיו יש '+eq(d+' + '+f*g+' = '+result)+' דגים.'][i%4]
+ ]
+ for(const q of bank.slice(-10)){
+   q.explain=x=>{
+     if(x===q.a)return ways[q.t]
+     let why
+     if(q.t<3)why=reasons[q.t](x)
+     else if(q.t===3)why='הספרה '+x+' במקום הזה הייתה מייצגת '+x*10**(3-p)+' במקום '+q.a*10**(3-p)+'.'
+     else if(q.t===5)why='כדי להגיע ל־'+x+' צריך לשנות את המספר האחרון ב־'+eq(String(x-start-3*step))+'.'
+     else if(q.t===7&&i%2)why='בבדיקה נקבל '+eq(x+' × '+g+' = '+x*g)+' במקום '+f*g+'.'
+     else if(q.t===8)why='נציב ונקבל '+eq(q.visual.replace('□',x).replace('=', '≠'))+'.'
+     else why=x+(x>q.a?' גדול':' קטן')+' מהתוצאה ב־'+Math.abs(x-q.a)+'.'
+     return why+'<br>'+ways[q.t]
+   }
+ }
 }
 const app=document.querySelector('main')
 let deck,index,missed,mode
@@ -122,6 +159,7 @@ function home(){
 function start(t=-1,review){
  mode=t
  const pool=k=>shuffle(bank.filter(q=>q.t===k)).sort((a,b)=>Number(stars.has(bank.indexOf(a)))-Number(stars.has(bank.indexOf(b))))
+ window.scrollTo(0,0)
  deck=review || (t<0?shuffle(topics.map((_,k)=>pool(k)[0])):pool(t).slice(0,10))
  index=0
  missed=[]
@@ -130,7 +168,7 @@ function start(t=-1,review){
 function show(){
  const q=deck[index]
  if(!q){
- app.innerHTML=`<article>🏆<h1>סיימת צלילה!</h1><p>ענית נכון על ${deck.length-missed.length} מתוך ${deck.length} שאלות</p>
+ app.innerHTML=`<article>🏆<h1>סיימת צלילה!</h1><h2>הציון שלך הוא ${Math.round(100*(deck.length-missed.length)/deck.length)} מתוך 100</h2><p>ענית נכון על ${deck.length-missed.length} מתוך ${deck.length} שאלות</p>
  ${missed.length?'<button class="primary" onclick="start(mode,missed)">נתרגל שוב את מה שהיה קשה</button>':'<h2>כל התשובות נכונות! 🌟</h2>'}
  <p><button onclick="start(mode)">עוד סבב</button></p><button onclick="home()">בחירת נושא</button></article>`
  return
@@ -158,7 +196,9 @@ function show(){
  if(b.textContent===right)b.className='good'
  }
  app.querySelector('progress').value=index+1
- feedback.innerHTML=`<p>${ok?'⭐ נהדר! תשובה נכונה':'התשובה הנכונה היא '+right+'. '+q.hint}</p><button class="primary" onclick="index++;show()">${index+1===deck.length?'לסיכום':'לשאלה הבאה'} ←</button>`
+ const picked=q.choices.find(x=>String(x)===button.textContent)
+ feedback.innerHTML=`<p>${ok?'⭐ נכון! '+right:'בחרת '+picked+'. התשובה הנכונה היא '+right+'.'}</p><p>${q.explain(picked)}</p><button class="primary" onclick="index++;show();window.scrollTo(0,0)">${index+1===deck.length?'לסיכום':'לשאלה הבאה'} ←</button>`
+ feedback.scrollIntoView({block:"nearest"})
  }
  }
 home()
