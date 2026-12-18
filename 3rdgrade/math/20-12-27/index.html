@@ -165,61 +165,18 @@ const rules=[
  'שני הצדדים של סימן השוויון צריכים להיות שווים. אפשר לבדוק כל אפשרות במקום הריבוע.',
  'סמני מה ידוע ומה מחפשים. כשיש קבוצות שוות נשתמש בכפל או בחילוק. לפעמים צריך עוד פעולה.'
 ]
-let worker,ready=false,request=0,pending
 function tutor(q){
  const box=app.querySelector('details')
- const form=box.querySelector('form'),out=box.querySelector('output'),enable=box.querySelector('button[type=button]')
- const status=()=>{enable.textContent=ready?'מודל פעיל · כיבוי':worker?'ביטול טעינה':'הפעלת AI מקומי'}
- status()
- function stop(){
-  worker?.terminate()
-  worker=null
-  ready=false
-  pending?.()
-  pending=null
-  app.querySelector('details')?.refresh()
- }
- box.refresh=status
- enable.onclick=()=>{
-  if(worker)return stop()
-  try{
-   worker=new Worker('./tutor.js',{type:'module'})
-   status()
-   const fail=()=>{
-    stop()
-    const area=app.querySelector('output')
-    if(area)area.append(' המודל לא נטען. העזרה הרגילה זמינה.')
-   }
-   worker.onerror=fail
-   worker.onmessage=({data})=>{
-    if(data.error)return fail()
-    const btn=app.querySelector('details button[type=button]')
-    if(data.percent!=null&&btn)btn.textContent='ביטול טעינה · '+data.percent+'%'
-    if(data.ready){ready=true;app.querySelector('details')?.refresh()}
-    if(data.id===request){pending?.(data.label);pending=null}
-   }
-   worker.postMessage({})
-  }catch{stop();out.textContent='העזרה הרגילה זמינה בדפדפן הזה.'}
- }
+ const form=box.querySelector('form'),out=box.querySelector('output')
  form.onsubmit=e=>{
   e.preventDefault()
   const text=form.elements.ask.value.trim()
   if(!text)return
-  const id=++request
   const choice=q.choices.find(x=>text.split(/[^0-9]+/).includes(String(x))||typeof x==='string'&&text.includes(x))
-  function answer(label){
-   if(!box.isConnected||id!==request)return
-   const fallback=/רמז|להתחיל/.test(text)?'HINT':/מה זה|מהי|כלל|מהו/.test(text)?'RULE':'SOLVE'
-   const intent=/רמז/.test(text)?'HINT':label||fallback
-   out.innerHTML=intent==='HINT'?q.hint:intent==='RULE'?rules[q.t]:
-    (choice!==undefined&&choice!==q.a?'נבדוק את '+choice+'. ':'')+q.explain(choice??q.a)+'<br>התשובה היא '+q.a+'.'
-   out.scrollIntoView({block:'nearest'})
-  }
-  if(!ready)return answer()
-  out.textContent='חושבת…'
-  pending=answer
-  worker.postMessage({id,text})
-  setTimeout(()=>{if(request===id&&pending){pending();pending=null}},15000)
+  const intent=/רמז|להתחיל/.test(text)?'HINT':/מה זה|מהי|כלל|מהו/.test(text)?'RULE':'SOLVE'
+  out.innerHTML=intent==='HINT'?q.hint:intent==='RULE'?rules[q.t]:
+   (choice!==undefined&&choice!==q.a?'נבדוק את '+choice+'. ':'')+q.explain(choice??q.a)+'<br>התשובה היא '+q.a+'.'
+  out.scrollIntoView({block:'nearest'})
  }
 }
 
@@ -257,8 +214,7 @@ function show(){
  <details><summary>🐬 שאלי את דולפי על התרגיל</summary>
  <form><input name="ask" required maxlength="160" aria-label="שאלה על התרגיל" placeholder="איך פותרים?"><button>שאלי</button></form>
  <output aria-live="polite">אפשר לבקש רמז, הסבר על הכלל או פתרון.</output>
- <button type="button"></button>
- <small>לבחירתך, מודל Qwen3 להבנת השאלה. הורדה ראשונה של כ־1 ג״ב. השאלות נשארות במכשיר. העזרה עובדת גם בלי הורדה.</small></details></article>`
+ </details></article>`
  tutor(q)
  const feedback=app.querySelector('aside')
  app.querySelector('#hint').onclick=()=>feedback.textContent=q.hint
