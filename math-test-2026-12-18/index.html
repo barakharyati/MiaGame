@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Math · 18.12.2026</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:white;background:linear-gradient(165deg,#057c9e,#073962 65%,#10284c) fixed;font:18px/1.5 Arial,sans-serif;text-align:center}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 7px,#ffffff26 8px,transparent 10px) 0 0/173px 211px,radial-gradient(circle,#ffffff23 3px,transparent 4px) 0 0/113px 139px;z-index:-1}
+main,header{width:min(740px,92%);margin:auto}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:18px 0;font:bold 15px Arial}
+button{font:bold 19px Arial;color:#103957;background:#fff;border:0;border-radius:18px;padding:15px;cursor:pointer;box-shadow:0 4px #b4dce6;transition:transform .15s}
+button:enabled:hover{transform:translateY(-3px)}
+button:focus-visible{outline:4px solid #ff884b}
+header button{padding:8px 14px;font-size:16px;background:#ffffff24;color:white;box-shadow:none}
+h1{font-size:clamp(34px,6vw,56px);line-height:1.1;margin:8px 0}
+h2{font-size:25px;margin:14px 0}
+p{margin:10px auto 18px}
+.hero{display:flex;align-items:center;text-align:right;justify-content:space-around}
+.hero svg{width:37%}
+.primary{background:#ffda59;box-shadow:0 5px #e69936;padding:18px 30px;font-size:22px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin-bottom:30px}
+.grid button{text-align:right;display:flex;align-items:center;gap:10px;padding:14px 10px}
+i{display:grid;place-items:center;color:#135078;background:#c9f6ea;width:46px;height:46px;border-radius:14px;font:bold 24px Arial;flex-shrink:0}
+.grid button:nth-child(3n+2) i{background:#ffe2c5}
+.grid button:nth-child(3n) i{background:#e8deff}
+small{display:block;font:14px Arial;color:#486979;margin-top:5px}
+article{background:#f6fcff;color:#123959;border-radius:28px;padding:clamp(16px,4vw,36px);margin:16px auto 28px}
+progress{width:100%;accent-color:#4debba;margin-top:10px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 0}
+.answers button{border:2px solid #c4dfed;font-size:22px}
+.good{background:#adf5cf}.bad{background:#ffdad2}
+figure{overflow-wrap:anywhere;font:bold clamp(24px,6vw,40px) Arial;margin:20px 0;color:#056a92}
+aside{padding:10px;font-weight:bold}
+@media(max-width:620px){.grid{grid-template-columns:1fr 1fr;gap:12px}.grid button{font-size:16px;gap:6px}i{width:33px;height:38px;font-size:19px}.hero{display:block;text-align:center}.hero svg{width:155px}.hero p{font-size:16px}header{font-size:13px}}
+details{margin-top:18px;background:#dff5fb;border-radius:18px;padding:14px}
+summary{cursor:pointer;font-weight:bold}
+form{display:flex;gap:6px;margin:14px 0}
+input{min-width:0;flex:1;border:1px solid #8dbbc9;border-radius:12px;font:16px Arial;padding:8px}
+output{display:block;margin:14px 0}
+details button{font-size:16px;padding:12px}
+</style>
+<header><button onclick="home()">⌂ הבית</button><span dir="ltr">Math · 18.12.2026</span></header>
+<main id="app"></main>
+<template id="sub">
+<svg viewBox="0 0 300 200" aria-hidden="true">
+<g fill="none" stroke="#98ebff" stroke-width="3"><circle cx="48" cy="66" r="12"/><circle cx="71" cy="35" r="7"/><circle cx="24" cy="36" r="5"/></g>
+<g stroke="#103956" stroke-width="6" stroke-linejoin="round">
+<path fill="#ff8857" d="M200 117L270 76V160Z M110 70V40Q110 25 95 25H85V10H105Q130 10 130 35V70"/>
+<rect x="85" y="46" width="90" height="50" rx="20" fill="#ff9351"/>
+<rect x="32" y="64" width="208" height="114" rx="57" fill="#ffd457"/>
+<circle cx="105" cy="120" r="43" fill="#fff3cc"/><circle cx="105" cy="120" r="34" fill="#65dce9"/>
+<path d="M88 127Q105 149 122 127" fill="none" stroke-linecap="round"/>
+<path d="M170 105H211M170 121H211M170 137H198" stroke-linecap="round"/>
+</g><g fill="#103956"><circle cx="92" cy="111" r="5"/><circle cx="118" cy="111" r="5"/></g></svg>
+</template>
+<script>
+const topics=['זוויות','מצולעים','משולשים','מבנה עשרוני','ייצוג מספרים','סדרות','חיבור וחיסור','כפל וחילוק','מספר חסר','בעיות מילוליות']
+const icons=['∠','⬡','△','10','≡','…','±','×','?','✎']
+const bank=[]
+function add(t,title,visual,a,hint,choices=[a,a+1,a>1?a-1:a+3,a+10]){
+ bank.push({t,title,visual,a,hint,choices})
+}
+const svg=body=>'<svg width="210" viewBox="0 0 210 130" fill="#bfedfa" stroke="#10638c" stroke-width="4" stroke-linejoin="round">'+body+'</svg>'
+const eq=s=>'<bdi dir="ltr">'+s+'</bdi>'
+for(let i=0;i<20;i++){
+ const angle=[25,90,115,40,145,105,60,130,80,165][i%10]
+ const kinds=['חדה','ישרה','קהה']
+ const rad=angle*Math.PI/180
+ const x=angle>=90?98:55
+ const rays=svg(`<g transform="translate(${x} 108) scale(${i<10?1:-1} 1)"><path fill="none" d="M88 0H0L${88*Math.cos(rad)} ${-88*Math.sin(rad)}"/><path stroke="#ed713b" fill="#ffd778" d="${angle===90?'M0 0H21V-21H0Z':`M0 0H28A28 28 0 0 0 ${28*Math.cos(rad)} ${-28*Math.sin(rad)}Z`}"/></g>`.replace('translate(55 108) scale(-1','translate(155 108) scale(-1'))
+ add(0,'איזו זווית מסומנת בכתום?',rays,kinds[angle===90?1:angle<90?0:2],'השווי לפינה של דף. זווית קטנה ממנה היא חדה וגדולה ממנה היא קהה.',kinds)
+ const n=3+i%6
+ const poly=svg('<polygon points="'+Array.from({length:n},(_,j)=>{
+ const r=j*2*Math.PI/n+i*.17
+ return [105+78*Math.sin(r),65+56*Math.cos(r)].join(',')
+ }).join(' ')+'"/>')
+ const names=['משולש','מרובע','מחומש','משושה','משובע','מתומן']
+ if(i<12)add(1,'מה שם המצולע?',poly,names[n-3],'ספרי את הצלעות מסביב לצורה.',names)
+ else add(1,'כמה קודקודים יש למצולע?',poly,n,'קודקוד הוא נקודת המפגש של שתי צלעות.',[n,n+1,n-1,n+2])
+ const a=5+i%7,b=i%3===0?a:a+1,c=i%3===2?a+2:a
+ const types=['שווה צלעות','שווה שוקיים בלבד','שונה צלעות']
+ const u=(a*a+c*c-b*b)/(2*c),v=Math.sqrt(a*a-u*u)
+ const triangle=svg(`<polygon points="55,115 155,115 ${55+100*u/c},${115-100*v/c}"/>`)
+ add(2,`אורכי הצלעות הם ${eq([a,b,c].join(', '))} ס״מ. איזה משולש זה?`,triangle,types[i%3],'בדקי אם שלושה אורכים שווים, רק שניים שווים או שכולם שונים.',types)
+ const num=1234+i*421, digits=String(num).split('').map(Number),p=i%4
+ const places=['אלפים','מאות','עשרות','יחידות']
+ add(3,'מהי ספרת ה'+places[p]+' במספר?',num,digits[p],'ספרי מימין לפי הסדר — יחידות, עשרות, מאות ואלפים.',[0,1,2,3].map(k=>(digits[p]+k)%10))
+ add(4,'איזה מספר קיבלנו?',digits.map((d,j)=>d*10**(3-j)).filter(Boolean).join(' + '),num,'חברי את האלפים, המאות, העשרות והיחידות.',[num,num+100,num-10,num+1])
+ const step=[5,-10,25,-3,100][i%5],start=125+i*31
+ add(5,'מה המספר הבא בסדרה?', [0,1,2,3].map(k=>start+k*step).join(',  ')+',  ?',start+4*step,'בדקי בכמה גדל או קטן המספר בכל צעד.',[3,4,5,6].map(k=>start+k*step))
+ const m=402+23*i,d=137+7*i
+ add(6,'פתרי את התרגיל',i%2?m+' + '+d:m+' − '+d,i%2?m+d:m-d,'פרקי את המספר השני לעשרות וליחידות.')
+ const f=2+i%9,g=3+(i*3)%8
+ add(7,'פתרי את התרגיל',i%2?f*g+' ÷ '+g:f+' × '+g,i%2?f:f*g,i%2?'איזה מספר כפול '+g+' נותן '+f*g+'?':'חברי את '+g+' לעצמו '+f+' פעמים.')
+ add(8,'איזה מספר מסתתר בריבוע?',[`□ + ${d} = ${m}`,`${m} − □ = ${d}`,`□ − ${d} = ${m}`,`${d} + □ = ${m}`][i%4],i%4===2?m+d:m-d,'הציבי את המספר שבחרת בריבוע ובדקי אם שני הצדדים שווים.')
+ const stories=[
+ [`בכל אחת מ־${f} צדפות יש ${g} פנינים. כמה פנינים יש בסך הכול?`,f*g,'כפלי את מספר הצדפות במספר הפנינים בכל צדפה.'],
+ [`חילקו ${f*g} מדבקות שווה בשווה בין ${g} ילדות. כמה קיבלה כל ילדה?`,f,'חלקי את מספר המדבקות במספר הילדות.'],
+ [`לנועה היו ${d} שקלים. היא קנתה שני ספרים במחיר ${g} שקלים כל אחד. כמה שקלים נשארו לה?`,d-2*g,'חשבי כמה עלו שני הספרים יחד ואז החסירי מהסכום ההתחלתי.'],
+ [`בשונית שחו ${d} דגים. הצטרפו עוד ${f} להקות ובהן ${g} דגים בכל להקה. כמה דגים יש עכשיו?`,d+f*g,'כפלי כדי לגלות כמה הצטרפו ואז הוסיפי לדגים שכבר היו שם.']]
+ const [story,result,tip]=stories[i%4]
+ add(9,story,'',result,tip)
+ const sum=(x,y,sign=1)=>{
+   const tens=Math.floor(y/10)*10,mid=x+sign*tens,op=sign===1?'+':'−'
+   return 'נפריד את היחידות ונחשב בשני צעדים. '+eq(`${x} ${op} ${tens} = ${mid}`)+', '+eq(`${mid} ${op} ${y%10} = ${mid+sign*(y%10)}`)
+ }
+ const groups=eq(Array(f).fill(g).join(' + ')+' = '+f*g)
+ const reasons=[
+   x=>'זווית '+x+' '+['קטנה מפינה של דף','שווה לפינה של דף','גדולה מפינה של דף'][kinds.indexOf(x)]+'.',
+   x=>i<12?'לצורה מסוג '+x+' יש '+(names.indexOf(x)+3)+' צלעות.':'אם סופרים '+x+' קודקודים, מקבלים גם '+x+' צלעות.',
+   x=>['במשולש שווה צלעות כל האורכים שווים.','במשולש שווה שוקיים בלבד בדיוק שתי צלעות שוות.','במשולש שונה צלעות כל האורכים שונים.'][types.indexOf(x)]
+ ]
+ const ways=[
+  'הפתח הכתום '+['קטן מפינה של דף ולכן הזווית חדה.','מסומן בריבוע קטן ולכן הזווית ישרה.','גדול מפינה של דף ולכן הזווית קהה.'][angle===90?1:angle<90?0:2],
+  'נעבור פעם אחת סביב הצורה. ספרנו '+n+' צלעות ו־'+n+' קודקודים, ולכן זה '+names[n-3]+'.',
+  [`כל שלוש הצלעות באורך ${a} ס״מ.`,`שתי צלעות באורך ${a} ס״מ והשלישית באורך ${b} ס״מ.`,`שלושת האורכים שונים זה מזה.`][i%3]+' לכן המשולש '+types[i%3]+'.',
+  'נספור מימין. '+places.map((name,j)=>name+' '+digits[j]).reverse().join(' ← ')+'. ספרת ה'+places[p]+' היא '+digits[p]+'.',
+  'מחברים לפי ערך המקום. '+eq(digits.map((d,j)=>d*10**(3-j)).join(' + ')+' = '+num),
+  'בכל צעד '+(step>0?'מוסיפים ':'מחסירים ')+Math.abs(step)+'. לכן '+eq((start+3*step)+(step>0?' + ':' − ')+Math.abs(step)+' = '+(start+4*step)),
+  sum(m,d,i%2?1:-1),
+  i%2?'נבדוק בכפל. '+eq(f+' × '+g+' = '+f*g)+' ולכן המנה היא '+f+'.':'נחבר '+f+' קבוצות של '+g+'. '+groups,
+  (i%4===2?'כדי למצוא את המספר ההתחלתי נחבר. ':'כדי למצוא את החלק החסר נחסר מהשלם. ')+sum(m,d,i%4===2?1:-1),
+  ['בכל צדפה אותו מספר פנינים. '+groups,'נבדוק בכפל. '+eq(g+' × '+f+' = '+g*f)+' ולכן כל ילדה קיבלה '+f+' מדבקות.',
+   'שני ספרים עולים '+eq('2 × '+g+' = '+2*g)+' שקלים. נשארו '+eq(d+' − '+2*g+' = '+result)+' שקלים.',
+   'הצטרפו '+eq(f+' × '+g+' = '+f*g)+' דגים. עכשיו יש '+eq(d+' + '+f*g+' = '+result)+' דגים.'][i%4]
+ ]
+ for(const q of bank.slice(-10)){
+   q.explain=x=>{
+     if(x===q.a)return ways[q.t]
+     let why
+     if(q.t<3)why=reasons[q.t](x)
+     else if(q.t===3)why='הספרה '+x+' במקום הזה הייתה מייצגת '+x*10**(3-p)+' במקום '+q.a*10**(3-p)+'.'
+     else if(q.t===5)why='כדי להגיע ל־'+x+' צריך לשנות את המספר האחרון ב־'+eq(String(x-start-3*step))+'.'
+     else if(q.t===7&&i%2)why='בבדיקה נקבל '+eq(x+' × '+g+' = '+x*g)+' במקום '+f*g+'.'
+     else if(q.t===8)why='נציב ונקבל '+eq(q.visual.replace('□',x).replace('=', '≠'))+'.'
+     else why=x+(x>q.a?' גדול':' קטן')+' מהתוצאה ב־'+Math.abs(x-q.a)+'.'
+     return why+'<br>'+ways[q.t]
+   }
+ }
+}
+const app=document.querySelector('main')
+let deck,index,missed,mode
+let stars=new Set()
+try{stars=new Set(JSON.parse(localStorage.oceanMath || '[]'))}catch{}
+function shuffle(list){
+ const out=list.slice()
+ for(let j=out.length-1;j>0;j--){
+  const k=Math.floor(Math.random()*(j+1))
+  ;[out[j],out[k]]=[out[k],out[j]]
+ }
+ return out
+}
+const rules=[
+ 'זווית נוצרת משתי קרניים שיוצאות מאותה נקודה. גודל הפתח קובע את סוג הזווית.',
+ 'מצולע הוא צורה סגורה מקטעים ישרים. לכל צלע יש קודקוד בתחילתה, לכן מספריהם שווים.',
+ 'במשולש יש שלוש צלעות. משווים את האורכים שלהן כדי לזהות את סוג המשולש.',
+ 'כל מעבר מקום שמאלה מגדיל את ערך הספרה פי עשרה. למשל, 3 בעשרות מייצגת 30.',
+ 'לכל ספרה יש ערך לפי המקום שלה. לדוגמה, '+eq('245 = 200 + 40 + 5')+'.',
+ 'בסדרה עם הפרש קבוע עושים את אותה פעולה בכל מעבר בין מספרים.',
+ 'בחיבור אפשר להחליף עשר יחידות בעשרת אחת. בחיסור אפשר לפרק עשרת לעשר יחידות.',
+ 'כפל מחבר קבוצות שוות. חילוק עוזר למצוא כמה יש בכל קבוצה או כמה קבוצות יש.',
+ 'שני הצדדים של סימן השוויון צריכים להיות שווים. אפשר לבדוק כל אפשרות במקום הריבוע.',
+ 'סמני מה ידוע ומה מחפשים. כשיש קבוצות שוות נשתמש בכפל או בחילוק. לפעמים צריך עוד פעולה.'
+]
+let worker,ready=false,request=0,pending
+function tutor(q){
+ const box=app.querySelector('details')
+ const form=box.querySelector('form'),out=box.querySelector('output'),enable=box.querySelector('button[type=button]')
+ const status=()=>{enable.textContent=ready?'מודל פעיל · כיבוי':worker?'ביטול טעינה':'הפעלת AI מקומי'}
+ status()
+ function stop(){
+  worker?.terminate()
+  worker=null
+  ready=false
+  pending?.()
+  pending=null
+  app.querySelector('details')?.refresh()
+ }
+ box.refresh=status
+ enable.onclick=()=>{
+  if(worker)return stop()
+  try{
+   worker=new Worker('./tutor.js',{type:'module'})
+   status()
+   const fail=()=>{
+    stop()
+    const area=app.querySelector('output')
+    if(area)area.append(' המודל לא נטען. העזרה הרגילה זמינה.')
+   }
+   worker.onerror=fail
+   worker.onmessage=({data})=>{
+    if(data.error)return fail()
+    const btn=app.querySelector('details button[type=button]')
+    if(data.percent!=null&&btn)btn.textContent='ביטול טעינה · '+data.percent+'%'
+    if(data.ready){ready=true;app.querySelector('details')?.refresh()}
+    if(data.id===request){pending?.(data.label);pending=null}
+   }
+   worker.postMessage({})
+  }catch{stop();out.textContent='העזרה הרגילה זמינה בדפדפן הזה.'}
+ }
+ form.onsubmit=e=>{
+  e.preventDefault()
+  const text=form.elements.ask.value.trim()
+  if(!text)return
+  const id=++request
+  const choice=q.choices.find(x=>text.split(/[^0-9]+/).includes(String(x))||typeof x==='string'&&text.includes(x))
+  function answer(label){
+   if(!box.isConnected||id!==request)return
+   const fallback=/רמז|להתחיל/.test(text)?'HINT':/מה זה|מהי|כלל|מהו/.test(text)?'RULE':'SOLVE'
+   const intent=/רמז/.test(text)?'HINT':label||fallback
+   out.innerHTML=intent==='HINT'?q.hint:intent==='RULE'?rules[q.t]:
+    (choice!==undefined&&choice!==q.a?'נבדוק את '+choice+'. ':'')+q.explain(choice??q.a)+'<br>התשובה היא '+q.a+'.'
+   out.scrollIntoView({block:'nearest'})
+  }
+  if(!ready)return answer()
+  out.textContent='חושבת…'
+  pending=answer
+  worker.postMessage({id,text})
+  setTimeout(()=>{if(request===id&&pending){pending();pending=null}},15000)
+ }
+}
+
+function home(){
+ app.innerHTML=`<div class="hero">${document.querySelector('template').innerHTML}
+ <div>כיתה ג׳ &nbsp; • &nbsp; ⭐ ${stars.size} מתוך 200
+ <h1>צוללות לחשבון</h1>
+ <p>עשר שאלות בכל צלילה. כמה כוכבים תאספי?</p>
+ <button class="primary" onclick="start()">צלילה לכל הנושאים ←</button></div></div>
+ <h2>או בחרי נושא לתרגול</h2>
+ <div class="grid">${topics.map((name,t)=>`<button onclick="start(${t})"><i>${icons[t]}</i><span>${name}<small>${bank.filter((q,id)=>q.t===t&&stars.has(id)).length} מתוך 20 ⭐</small></span></button>`).join('')}</div>`
+}
+function start(t=-1,review){
+ mode=t
+ const pool=k=>shuffle(bank.filter(q=>q.t===k)).sort((a,b)=>Number(stars.has(bank.indexOf(a)))-Number(stars.has(bank.indexOf(b))))
+ window.scrollTo(0,0)
+ deck=review || (t<0?shuffle(topics.map((_,k)=>pool(k)[0])):pool(t).slice(0,10))
+ index=0
+ missed=[]
+ show()
+}
+function show(){
+ const q=deck[index]
+ if(!q){
+ app.innerHTML=`<article>🏆<h1>סיימת צלילה!</h1><h2>הציון שלך הוא ${Math.round(100*(deck.length-missed.length)/deck.length)} מתוך 100</h2><p>ענית נכון על ${deck.length-missed.length} מתוך ${deck.length} שאלות</p>
+ ${missed.length?'<button class="primary" onclick="start(mode,missed)">נתרגל שוב את מה שהיה קשה</button>':'<h2>כל התשובות נכונות! 🌟</h2>'}
+ <p><button onclick="start(mode)">עוד סבב</button></p><button onclick="home()">בחירת נושא</button></article>`
+ return
+ }
+ app.innerHTML=`<div class="row"><b>${topics[q.t]}</b>שאלה ${index+1} מתוך ${deck.length}<b>⭐ ${index-missed.length}</b></div>
+ <progress max="${deck.length}" value="${index}"></progress>
+ <article><h2>${q.title}</h2><figure dir="ltr">${q.visual}</figure>
+ <div class="answers">${shuffle(q.choices).map(x=>`<button>${x}</button>`).join('')}</div>
+ <aside aria-live="polite"><button id="hint">💡 אפשר רמז?</button></aside>
+ <details><summary>🐬 שאלי את דולפי על התרגיל</summary>
+ <form><input name="ask" required maxlength="160" aria-label="שאלה על התרגיל" placeholder="איך פותרים?"><button>שאלי</button></form>
+ <output aria-live="polite">אפשר לבקש רמז, הסבר על הכלל או פתרון.</output>
+ <button type="button"></button>
+ <small>לבחירתך, מודל Qwen3 להבנת השאלה. הורדה ראשונה של כ־1 ג״ב. השאלות נשארות במכשיר. העזרה עובדת גם בלי הורדה.</small></details></article>`
+ tutor(q)
+ const feedback=app.querySelector('aside')
+ app.querySelector('#hint').onclick=()=>feedback.textContent=q.hint
+ const buttons=app.querySelectorAll('.answers button')
+ for(const button of buttons)button.onclick=()=>{
+ const right=String(q.a)
+ const ok=button.textContent===right
+ if(ok){
+ stars.add(bank.indexOf(q))
+ try{localStorage.oceanMath=JSON.stringify([...stars])}catch{}
+ }else{
+ missed.push(q)
+ button.className='bad'
+ }
+ for(const b of buttons){
+ b.disabled=true
+ if(b.textContent===right)b.className='good'
+ }
+ app.querySelector('progress').value=index+1
+ const picked=q.choices.find(x=>String(x)===button.textContent)
+ feedback.innerHTML=`<p>${ok?'⭐ נכון! '+right:'בחרת '+picked+'. התשובה הנכונה היא '+right+'.'}</p><p>${q.explain(picked)}</p><button class="primary" onclick="index++;show();window.scrollTo(0,0)">${index+1===deck.length?'לסיכום':'לשאלה הבאה'} ←</button>`
+ feedback.scrollIntoView({block:"nearest"})
+ }
+ }
+home()
+</script>
+</html>
