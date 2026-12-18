@@ -42,7 +42,15 @@ input{min-width:0;flex:1;border:1px solid #8dbbc9;border-radius:12px;font:16px A
 output{display:block;margin:14px 0}
 details button{font-size:16px;padding:12px}
 </style>
-<header><button onclick="home()">⌂ הבית</button><span dir="ltr">Math · 18.12.2026</span></header>
+<dialog id="parents" style="border:0;border-radius:20px;width:min(92%,510px);color:#103957;background:#f6fcff">
+<button onclick="parents.close()">סגירה</button>
+<h2></h2><p></p>
+<details><summary>20 התשובות האחרונות</summary><ol style="text-align:right"></ol></details>
+<p>הדוח המקומי משותף לכל מי שמשחק בדפדפן הזה. שינוי השם אינו מאפס אותו.</p>
+<b>מדידה לבחירת ההורים</b>
+<p>באישורכם Google Analytics ישתמש בעוגיות ובמזהי דפדפן למדידת ביקורים, מספרי שאלות, נושאים, הצלחה, זמן ולחיצות. השם והטקסט שהוקלד נשארים במכשיר. אפשר לכבות כאן בכל עת.</p>
+<button class="primary" id="toggle"></button></dialog>
+<header><button id="report">להורים</button><button onclick="home()">⌂ הבית</button><span dir="ltr">Math · 18.12.2026</span></header>
 <p hidden id="warning">השמירה בדפדפן חסומה. ההתקדמות תישמר רק עד סגירת הדף.</p><main id="app"></main>
 <template id="sub">
 <svg viewBox="0 0 300 200" aria-hidden="true">
@@ -226,6 +234,7 @@ function tutor(q){
   const text=form.elements.ask.value.trim()
   if(!text)return
   const choice=q.choices.find(x=>text.split(/[^0-9]+/).includes(String(x))||typeof x==='string'&&text.includes(x))
+  track("math_help")
   const intent=/רמז|להתחיל/.test(text)?'HINT':/מה זה|מהי|כלל|מהו/.test(text)?'RULE':'SOLVE'
   out.innerHTML=intent==='HINT'?q.hint:intent==='RULE'?rules[q.t]:
    (choice!==undefined&&choice!==q.a?'נבדוק את '+choice+'. ':'')+q.explain(choice??q.a)+'<br>התשובה היא '+q.a+'.'
@@ -244,6 +253,7 @@ try{
  if(!Array.isArray(seen))seen=[]
 }catch{}
 function welcome(){
+ endQuestion()
  app.innerHTML=`<article><div style="width:155px;margin:auto">${document.querySelector('template').innerHTML}</div>
  <h1>איך קוראים לך?</h1><p>אפשר גם כינוי. השם וההתקדמות נשמרים רק בדפדפן הזה.</p>
  <form style="display:grid;gap:18px;max-width:340px;margin:auto"><input aria-label="שם או כינוי" placeholder="שם או כינוי" maxlength="24" required pattern=".*\\S.*" style="text-align:center;font-size:22px"><button class="primary">מתחילות לצלול ←</button></form></article>`
@@ -276,6 +286,7 @@ function selectRound(t){
 }
 bank.forEach((q,id)=>q.id=id)
 function home(){
+ endQuestion()
  if(!nickname)return welcome()
  app.innerHTML=`<div class="hero">${document.querySelector('template').innerHTML}
  <div><button id="profile" onclick="welcome()" style="font-size:16px;padding:8px;overflow-wrap:anywhere"></button><p>כיתה ג׳ &nbsp; • &nbsp; ⭐ ${stars.size} מתוך 1,000</p>
@@ -287,6 +298,8 @@ function home(){
  app.querySelector('#profile').textContent='שלום, '+nickname+' ✎'
 }
 function start(t=-1,review){
+ endQuestion()
+ track("math_start",{round_type:review?"review":t<0?"mixed":"topic"})
  mode=t
  window.scrollTo(0,0)
  deck=review || selectRound(t)
@@ -295,13 +308,18 @@ function start(t=-1,review){
  show()
 }
 function show(){
+ endQuestion()
  const q=deck[index]
  if(q){
+  clock()
+  current=q
+  track("math_question",{position:index+1})
   seen=seen.filter(id=>id!==q.id)
   seen.push(q.id)
   save('oceanSeen',seen)
  }
  if(!q){
+ track("math_complete",{score:Math.round(100*(deck.length-missed.length)/deck.length),round_size:deck.length})
  app.innerHTML=`<article>🏆<h1>סיימת צלילה!</h1><h2>הציון שלך הוא ${Math.round(100*(deck.length-missed.length)/deck.length)} מתוך 100</h2><p>ענית נכון על ${deck.length-missed.length} מתוך ${deck.length} שאלות</p>
  ${missed.length?'<button class="primary" onclick="start(mode,missed)">נתרגל שוב את מה שהיה קשה</button>':'<h2>כל התשובות נכונות! 🌟</h2>'}
  <p><button onclick="start(mode)">עוד סבב</button></p><button onclick="home()">בחירת נושא</button></article>`
@@ -318,7 +336,7 @@ function show(){
  </details></article>`
  tutor(q)
  const feedback=app.querySelector('aside')
- app.querySelector('#hint').onclick=()=>feedback.textContent=q.hint
+ app.querySelector('#hint').onclick=()=>{track("math_hint");feedback.textContent=q.hint}
  const buttons=app.querySelectorAll('.answers button')
  for(const button of buttons)button.onclick=()=>{
  const right=String(q.a)
@@ -335,11 +353,110 @@ function show(){
  if(b.textContent===right)b.className='good'
  }
  app.querySelector('progress').value=index+1
+ recordAnswer(ok)
  const picked=q.choices.find(x=>String(x)===button.textContent)
  feedback.innerHTML=`<p>${ok?'⭐ נכון! '+right:'בחרת '+picked+'. התשובה הנכונה היא '+right+'.'}</p><p>${q.explain(picked)}</p><button class="primary" onclick="index++;show();window.scrollTo(0,0)">${index+1===deck.length?'לסיכום':'לשאלה הבאה'} ←</button>`
  feedback.scrollIntoView({block:"nearest"})
  }
  }
+const tagId='G-SY1BB6SNKV'
+const parents=document.querySelector('#parents')
+let enabled=false, loaded=false, current=null, elapsed=0, tick=performance.now()
+let stats={clicks:0,answers:0,correct:0,seconds:0,recent:[]}
+try{
+ enabled=localStorage.oceanAnalytics==='true'
+ Object.assign(stats,JSON.parse(localStorage.oceanStats||'{}'))
+}catch{}
+function gtag(){(window.dataLayer ||= []).push(arguments)}
+function enableAnalytics(){
+ window['ga-disable-'+tagId]=false
+ if(loaded)return
+ loaded=true
+ gtag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'})
+ gtag('js',new Date())
+ gtag('config',tagId,{allow_google_signals:false,allow_ad_personalization_signals:false,
+  cookie_prefix:'ocean',cookie_domain:'none',cookie_path:location.pathname,
+  page_location:location.origin+location.pathname,page_referrer:'',page_title:'Grade 3 Math'})
+ const script=document.createElement('script')
+ script.async=true
+ script.src='https://www.googletagmanager.com/gtag/js?id='+tagId
+ document.head.append(script)
+}
+function track(event,fields={}){
+ if(enabled)gtag('event',event,{send_to:tagId,game:'grade3_math',
+  ...(current?{question_id:'Q'+(current.id+1),topic:topics[current.t]}:{}),...fields})
+}
+function clock(){
+ const now=performance.now()
+ if(current&&tick!==null){
+  const delta=(now-tick)/1000
+  elapsed+=delta
+  stats.seconds+=delta
+ }
+ tick=document.hidden||parents.open?null:now
+}
+function checkpoint(){
+ clock()
+ save('oceanStats',stats)
+}
+document.addEventListener('visibilitychange',checkpoint)
+window.addEventListener('pagehide',checkpoint)
+window.addEventListener('pageshow',clock)
+function endQuestion(){
+ if(!current)return
+ checkpoint()
+ track('math_question_end',{visible_seconds:Math.round(elapsed)})
+ current=null
+ elapsed=0
+}
+function recordAnswer(ok){
+ clock()
+ stats.answers++
+ if(ok)stats.correct++
+ const seconds=Math.round(elapsed)
+ stats.recent.unshift({id:current.id,ok,seconds})
+ stats.recent.length=Math.min(stats.recent.length,20)
+ save('oceanStats',stats)
+ track('math_answer',{result:ok?'correct':'incorrect',answer_seconds:seconds,stars_total:stars.size})
+}
+document.addEventListener('click',e=>{
+ if(!e.target.closest('main button,main summary,header button'))return
+ stats.clicks++
+ checkpoint()
+ track('math_click',{control:e.target.closest('.answers')?'answer':e.target.closest('#hint,details')?'help':'navigation'})
+},true)
+document.querySelector('#report').onclick=()=>{
+ parents.showModal()
+ checkpoint()
+ parents.querySelector('h2').textContent='התקדמות במכשיר הזה'+(nickname?' · '+nickname:'')
+ parents.querySelector('p').textContent=stars.size+' כוכבים · '+stats.correct+' תשובות נכונות מתוך '+stats.answers+' · '+stats.clicks+' לחיצות · '+Math.round(stats.seconds)+' שניות במסכי השאלות'
+ const log=parents.querySelector('ol')
+ log.replaceChildren()
+ for(const item of stats.recent){
+  const q=bank[item.id]
+  if(!q)continue
+  const li=document.createElement('li')
+  li.textContent='Q'+(q.id+1)+' · '+topics[q.t]+' · '+(item.ok?'נכון':'טעות')+' · '+item.seconds+' שניות'
+  log.append(li)
+ }
+ parents.querySelector('#toggle').textContent=enabled?'כיבוי המדידה':'אני הורה ומאשר/ת מדידה'
+}
+parents.onclose=clock
+parents.querySelector('#toggle').onclick=()=>{
+ enabled=!enabled
+ save('oceanAnalytics',enabled)
+ if(enabled)enableAnalytics()
+ else{
+  window['ga-disable-'+tagId]=true
+  for(const cookie of document.cookie.split(';')){
+   const key=cookie.split('=')[0].trim()
+   if(key.startsWith('ocean_ga'))document.cookie=key+'=; Max-Age=0; Path='+location.pathname
+  }
+ }
+ parents.close()
+}
+if(enabled)enableAnalytics()
+
 home()
 </script>
 </html>
